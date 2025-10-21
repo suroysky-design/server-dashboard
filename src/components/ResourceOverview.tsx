@@ -1,26 +1,18 @@
 import { useMemo } from 'react';
 
 import type { ResourceSample } from '../data/mockData.ts';
+import { useI18n } from '../i18n/i18n.tsx';
 
-const chartMetrics = [
-  {
-    key: 'cpu' as const,
-    label: 'CPU Utilization',
-    color: 'var(--brand-500)',
-    unit: '%',
-  },
-  {
-    key: 'memory' as const,
-    label: 'Memory Usage',
-    color: '#a855f7',
-    unit: '%',
-  },
-  {
-    key: 'network' as const,
-    label: 'Network Throughput',
-    color: '#38bdf8',
-    unit: 'Gbps',
-  },
+type ChartMetric = {
+  key: 'cpu' | 'memory' | 'network';
+  color: string;
+  unit: '%' | 'Gbps';
+};
+
+const baseMetrics: ChartMetric[] = [
+  { key: 'cpu', color: 'var(--brand-500)', unit: '%' },
+  { key: 'memory', color: '#a855f7', unit: '%' },
+  { key: 'network', color: '#38bdf8', unit: 'Gbps' },
 ];
 
 type ResourceOverviewProps = {
@@ -28,6 +20,22 @@ type ResourceOverviewProps = {
 };
 
 const ResourceOverview = ({ samples }: ResourceOverviewProps) => {
+  const { t } = useI18n();
+
+  const chartMetrics = useMemo(
+    () =>
+      baseMetrics.map((m) => ({
+        ...m,
+        label:
+          m.key === 'cpu'
+            ? t('metrics.cpu', 'CPU Utilization')
+            : m.key === 'memory'
+            ? t('metrics.memory', 'Memory Usage')
+            : t('metrics.network', 'Network Throughput'),
+      })),
+    [t],
+  );
+
   const chartData = useMemo(() => {
     const width = 640;
     const height = 260;
@@ -54,13 +62,13 @@ const ResourceOverview = ({ samples }: ResourceOverviewProps) => {
         maxValue,
         coords,
         areaPath,
-      };
+      } as const;
     });
 
     const axis = samples.map((sample) => sample.timestamp);
 
     return { width, height, padding, points, axis };
-  }, [samples]);
+  }, [samples, chartMetrics]);
 
   const summary = useMemo(() => {
     return chartMetrics.map((metric) => {
@@ -75,19 +83,19 @@ const ResourceOverview = ({ samples }: ResourceOverviewProps) => {
         latest,
         avg,
         change,
-      };
+      } as const;
     });
-  }, [samples]);
+  }, [samples, chartMetrics]);
 
   return (
     <section className="card resource-overview">
       <header className="card__header">
         <div>
-          <h2>24h resource overview</h2>
-          <p>Aggregated compute, memory, and network trends across availability zones.</p>
+          <h2>{t('resource.title')}</h2>
+          <p>{t('resource.subtitle')}</p>
         </div>
-        <button className="ghost-button" type="button">
-          Compare baseline
+        <button className="ghost-button" type="button" onClick={() => console.log(t('common.comingSoon'))}>
+          {t('resource.compareBaseline')}
         </button>
       </header>
       <div className="resource-overview__chart">
@@ -155,7 +163,7 @@ const ResourceOverview = ({ samples }: ResourceOverviewProps) => {
                   {metric.change >= 0 ? '▲' : '▼'} {Math.abs(metric.change).toFixed(1)}%
                 </span>
               </p>
-              <span className="resource-overview__legend-sub">Avg {metric.avg.toFixed(metric.unit === 'Gbps' ? 1 : 0)}</span>
+              <span className="resource-overview__legend-sub">{t('resource.avg')} {metric.avg.toFixed(metric.unit === 'Gbps' ? 1 : 0)}</span>
             </div>
           </div>
         ))}

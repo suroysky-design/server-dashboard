@@ -13,37 +13,43 @@ import {
   ShieldCheck,
   Users2,
 } from 'lucide-react';
+import { useI18n } from '../i18n/i18n.tsx';
 
-const navSections = [
+type NavItem = { icon: any; labelKey: string; active?: boolean };
+
+type NavSection = { labelKey: string; items: NavItem[] };
+
+const navSections: NavSection[] = [
   {
-    label: 'Overview',
+    labelKey: 'sidebar.section.overview',
     items: [
-      { icon: LayoutDashboard, label: 'Control room', active: true },
-      { icon: BarChart4, label: 'Dashboards' },
-      { icon: PieChart, label: 'Reporting' },
+      { icon: LayoutDashboard, labelKey: 'sidebar.link.controlRoom', active: true },
+      { icon: BarChart4, labelKey: 'sidebar.link.dashboards' },
+      { icon: PieChart, labelKey: 'sidebar.link.reporting' },
     ],
   },
   {
-    label: 'Operations',
+    labelKey: 'sidebar.section.operations',
     items: [
-      { icon: Activity, label: 'Live metrics' },
-      { icon: Network, label: 'Network topology' },
-      { icon: Database, label: 'Datastores' },
-      { icon: ShieldCheck, label: 'Security posture' },
-      { icon: AlertTriangle, label: 'Incidents' },
+      { icon: Activity, labelKey: 'sidebar.link.liveMetrics' },
+      { icon: Network, labelKey: 'sidebar.link.networkTopology' },
+      { icon: Database, labelKey: 'sidebar.link.datastores' },
+      { icon: ShieldCheck, labelKey: 'sidebar.link.securityPosture' },
+      { icon: AlertTriangle, labelKey: 'sidebar.link.incidents' },
     ],
   },
   {
-    label: 'Organization',
+    labelKey: 'sidebar.section.organization',
     items: [
-      { icon: Users2, label: 'Teams' },
-      { icon: Grid3X3, label: 'Integrations' },
-      { icon: Settings2, label: 'Settings' },
+      { icon: Users2, labelKey: 'sidebar.link.teams' },
+      { icon: Grid3X3, labelKey: 'sidebar.link.integrations' },
+      { icon: Settings2, labelKey: 'sidebar.link.settings' },
     ],
   },
 ];
 
 const Sidebar = () => {
+  const { t } = useI18n();
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
@@ -51,21 +57,21 @@ const Sidebar = () => {
           <span>SP</span>
         </div>
         <div>
-          <strong>ServerPulse</strong>
-          <p>SRE Platform</p>
+          <strong>{t('sidebar.brand.name')}</strong>
+          <p>{t('sidebar.brand.subtitle')}</p>
         </div>
       </div>
 
       <nav className="sidebar__nav">
         {navSections.map((section) => (
-          <section key={section.label}>
-            <p className="sidebar__section-label">{section.label}</p>
+          <section key={section.labelKey}>
+            <p className="sidebar__section-label">{t(section.labelKey)}</p>
             <ul>
-              {section.items.map(({ icon: Icon, label, active }) => (
-                <li key={label}>
+              {section.items.map(({ icon: Icon, labelKey, active }) => (
+                <li key={labelKey}>
                   <a className={`sidebar__link ${active ? 'sidebar__link--active' : ''}`} href="#">
                     <Icon size={18} />
-                    <span>{label}</span>
+                    <span>{t(labelKey)}</span>
                   </a>
                 </li>
               ))}
@@ -77,11 +83,11 @@ const Sidebar = () => {
       <div className="sidebar__footer">
         <a className="sidebar__support" href="#">
           <LifeBuoy size={18} />
-          Support center
+          {t('sidebar.support')}
         </a>
-        <button className="sidebar__logout" type="button">
+        <button className="sidebar__logout" type="button" onClick={() => console.log(t('common.comingSoon'))}>
           <LogOut size={18} />
-          Log out
+          {t('sidebar.logout')}
         </button>
       </div>
     </aside>

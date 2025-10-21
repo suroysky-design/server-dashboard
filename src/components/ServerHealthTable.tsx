@@ -1,35 +1,37 @@
 import type { ServerHealth } from '../data/mockData.ts';
-
-const statusLabel: Record<ServerHealth['status'], string> = {
-  healthy: 'Healthy',
-  warning: 'Warning',
-  critical: 'Critical',
-};
+import { useI18n } from '../i18n/i18n.tsx';
 
 const ServerHealthTable = ({ servers }: { servers: ServerHealth[] }) => {
+  const { t } = useI18n();
+  const statusLabel: Record<ServerHealth['status'], string> = {
+    healthy: t('status.healthy'),
+    warning: t('status.warning'),
+    critical: t('status.critical'),
+  };
+
   return (
     <section className="card server-table">
       <header className="card__header">
         <div>
-          <h2>Server health</h2>
-          <p>Live operational view of compute fleet performance and risk posture.</p>
+          <h2>{t('server.title')}</h2>
+          <p>{t('server.subtitle')}</p>
         </div>
-        <button className="ghost-button" type="button">
-          Export
+        <button className="ghost-button" type="button" onClick={() => console.log(t('common.comingSoon'))}>
+          {t('server.export')}
         </button>
       </header>
       <div className="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>Server</th>
-              <th>Zone</th>
-              <th>Uptime</th>
-              <th>CPU</th>
-              <th>Memory</th>
-              <th>Disk</th>
-              <th>Incidents</th>
-              <th>Status</th>
+              <th>{t('server.col.server')}</th>
+              <th>{t('server.col.zone')}</th>
+              <th>{t('server.col.uptime')}</th>
+              <th>{t('server.col.cpu')}</th>
+              <th>{t('server.col.memory')}</th>
+              <th>{t('server.col.disk')}</th>
+              <th>{t('server.col.incidents')}</th>
+              <th>{t('server.col.status')}</th>
             </tr>
           </thead>
           <tbody>
