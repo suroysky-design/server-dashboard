@@ -1,28 +1,29 @@
 import { AlertTriangle, CheckCircle2, Info, LucideIcon } from 'lucide-react';
 
 import type { AlertEvent } from '../data/mockData.ts';
+import { useI18n } from '../i18n/i18n.tsx';
 
 type SeverityConfig = {
   icon: LucideIcon;
-  label: string;
 };
 
 const severityConfig: Record<AlertEvent['severity'], SeverityConfig> = {
-  critical: { icon: AlertTriangle, label: 'Critical' },
-  warning: { icon: AlertTriangle, label: 'Warning' },
-  info: { icon: Info, label: 'Information' },
+  critical: { icon: AlertTriangle },
+  warning: { icon: AlertTriangle },
+  info: { icon: Info },
 };
 
 const AlertTimeline = ({ events }: { events: AlertEvent[] }) => {
+  const { t } = useI18n();
   return (
     <section className="card alert-timeline">
       <header className="card__header">
         <div>
-          <h2>Realtime alerts</h2>
-          <p>Incident feed across regions and services.</p>
+          <h2>{t('alerts.title')}</h2>
+          <p>{t('alerts.subtitle')}</p>
         </div>
-        <button className="ghost-button" type="button">
-          View rules
+        <button className="ghost-button" type="button" onClick={() => console.log(t('common.comingSoon'))}>
+          {t('alerts.viewRules')}
         </button>
       </header>
       <ol>
@@ -45,9 +46,11 @@ const AlertTimeline = ({ events }: { events: AlertEvent[] }) => {
                 <p className="alert-timeline__message">{event.message}</p>
                 <footer>
                   <span className={`severity-pill severity-pill--${event.severity}`}>
-                    {severityConfig[event.severity].label}
+                    {t(`alerts.severity.${event.severity}`)}
                   </span>
-                  {acknowledgedIcon && <span className="alert-timeline__ack">{acknowledgedIcon} Acknowledged</span>}
+                  {acknowledgedIcon && (
+                    <span className="alert-timeline__ack">{acknowledgedIcon} {t('alerts.acknowledged')}</span>
+                  )}
                 </footer>
               </div>
             </li>

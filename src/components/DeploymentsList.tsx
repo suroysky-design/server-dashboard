@@ -1,6 +1,7 @@
 import { Rocket, Sparkles } from 'lucide-react';
 
 import type { Deployment } from '../data/mockData.ts';
+import { useI18n } from '../i18n/i18n.tsx';
 
 const statusClass: Record<Deployment['status'], string> = {
   success: 'deployment-card__status--success',
@@ -8,22 +9,23 @@ const statusClass: Record<Deployment['status'], string> = {
   failed: 'deployment-card__status--failed',
 };
 
-const statusLabel: Record<Deployment['status'], string> = {
-  success: 'Successful',
-  progress: 'In progress',
-  failed: 'Failed',
-};
-
 const DeploymentsList = ({ deployments }: { deployments: Deployment[] }) => {
+  const { t } = useI18n();
+  const statusLabel: Record<Deployment['status'], string> = {
+    success: t('deployments.status.success'),
+    progress: t('deployments.status.progress'),
+    failed: t('deployments.status.failed'),
+  };
+
   return (
     <section className="card deployments">
       <header className="card__header">
         <div>
-          <h2>Recent deployments</h2>
-          <p>Release cadence and live rollout monitoring.</p>
+          <h2>{t('deployments.title')}</h2>
+          <p>{t('deployments.subtitle')}</p>
         </div>
-        <button className="ghost-button" type="button">
-          New rollout
+        <button className="ghost-button" type="button" onClick={() => console.log(t('common.comingSoon'))}>
+          {t('deployments.newRollout')}
         </button>
       </header>
       <ul>
